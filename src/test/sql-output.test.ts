@@ -29,3 +29,11 @@ describe("sql output", () => {
     );
   });
 });
+
+import { SOLVED_SHEETS } from "@/lib/solved-exercises";
+
+describe("solved sheets", () => {
+  it("each sheet answers its six tasks", () => {
+    for (const s of SOLVED_SHEETS) expect(countStatements(s.sql)).toBe(6);
+  });
+});

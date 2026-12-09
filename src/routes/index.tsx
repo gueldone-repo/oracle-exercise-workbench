@@ -7,7 +7,7 @@ import {
 import { CodeEditor } from "@/components/sqldev/code-editor";
 import { previewQuery, type PreviewResult } from "@/lib/preview.functions";
 import { SCHEMAS } from "@/lib/schema";
-import { SOLVED_EXERCISES_SQL } from "@/lib/solved-exercises";
+import { SOLVED_SHEETS } from "@/lib/solved-exercises";
 import { cleanSql, countStatements, sqlFileName, statementAt } from "@/lib/sql-output";
 
 export const Route = createFileRoute("/")({
@@ -85,6 +85,8 @@ function Index() {
   const [attachment, setAttachment] = useState<string | null>(null);
   const [sql, setSql] = useState("");
   const [worksheetTab, setWorksheetTab] = useState<"worksheet" | "solutions">("solutions");
+  const [sheet, setSheet] = useState(SOLVED_SHEETS.length - 1);
+  const solvedSql = SOLVED_SHEETS[sheet]?.sql ?? "";
   const [status, setStatus] = useState<Status>("idle");
   const [log, setLog] = useState<string[]>(["Connected. Paste the exercise in the Exercise Prompt box and press Generate Complete .SQL File (F5)."]);
   const [open, setOpen] = useState<Record<string, boolean>>({ CAR_MECHANIC: true });
@@ -244,8 +246,8 @@ function Index() {
 
   async function copySolutions() {
     try {
-      await navigator.clipboard.writeText(SOLVED_EXERCISES_SQL);
-      addLog("Solved exercises copied to clipboard.");
+      await navigator.clipboard.writeText(solvedSql);
+      addLog(`${SOLVED_SHEETS[sheet]?.label ?? "Solved exercises"} copied to clipboard.`);
     } catch {
       addLog("ORA-error: Could not copy the solved exercises to the clipboard.");
     }
@@ -350,7 +352,12 @@ function Index() {
               <Check className="h-3.5 w-3.5 text-sqd-run" /> Solved Exercises
             </button>
             {worksheetTab === "solutions" && (
-              <div className="ml-auto flex shrink-0 items-center pr-1.5">
+              <div className="ml-auto flex shrink-0 items-center gap-1 pr-1.5">
+                {SOLVED_SHEETS.map((s, i) => (
+                  <button key={s.label} type="button" aria-pressed={sheet === i} onClick={() => setSheet(i)} className={`flex h-6 items-center rounded-sm border border-sqd-line px-2 ${sheet === i ? "bg-sqd-select font-medium" : "bg-sqd-bg hover:bg-sqd-select"}`}>
+                    {s.label}
+                  </button>
+                ))}
                 <button type="button" onClick={() => void copySolutions()} className="flex h-6 items-center gap-1.5 rounded-sm border border-sqd-line bg-sqd-bg px-2.5 hover:bg-sqd-select">
                   <Copy className="h-3.5 w-3.5 text-sqd-muted" /> Copy solutions
                 </button>
@@ -394,7 +401,7 @@ function Index() {
             {worksheetTab === "worksheet" ? (
               <CodeEditor ref={editorRef} value={sql} onChange={setSql} readOnly={running} label="SQL Worksheet" placeholder={running ? "Generating script…" : "The generated .sql file appears here. You can edit it before downloading."} />
             ) : (
-              <CodeEditor value={SOLVED_EXERCISES_SQL} onChange={() => {}} readOnly label="Solved exercises, ready to copy and paste" />
+              <CodeEditor key={sheet} value={solvedSql} onChange={() => {}} readOnly label="Solved exercises, ready to copy and paste" />
             )}
           </div>
 
