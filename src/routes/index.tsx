@@ -344,7 +344,7 @@ function Index() {
           {/* Worksheet tabs */}
           <div className="flex h-7 shrink-0 items-stretch border-b border-sqd-line bg-sqd-bar" role="tablist" aria-label="Worksheets">
             <button type="button" role="tab" aria-selected={worksheetTab === "worksheet"} onClick={() => setWorksheetTab("worksheet")} className={`flex min-w-0 items-center gap-1.5 border-r border-sqd-line px-3 ${worksheetTab === "worksheet" ? "bg-sqd-bg font-medium" : "text-sqd-muted hover:bg-sqd-bg/60"}`}>
-              <ScrollText className="h-3.5 w-3.5 shrink-0 text-sqd-accent" /> <span className="truncate">{outName}</span>
+              <ScrollText className="h-3.5 w-3.5 shrink-0 text-sqd-accent" /> <span className="truncate">car mechanic</span>
             </button>
             <button type="button" role="tab" aria-selected={worksheetTab === "solutions"} onClick={() => setWorksheetTab("solutions")} className={`flex shrink-0 items-center gap-1.5 border-r border-sqd-line px-3 ${worksheetTab === "solutions" ? "bg-sqd-bg font-medium" : "text-sqd-muted hover:bg-sqd-bg/60"}`}>
               <Check className="h-3.5 w-3.5 text-sqd-run" /> Solved Exercises
