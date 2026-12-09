@@ -54,7 +54,7 @@ const CAR_MECHANIC: Table[] = [
     { name: "WORKSHOP_ID", type: "NUMBER(5)", key: "PK" },
     { name: "BEGINNING_OF_EMPLOYMENT", type: "DATE", key: "PK" },
     { name: "END_OF_EMPLOYMENT", type: "DATE" },
-    { name: "SALARY_PER_MONTH", type: "NUMBER(5)" },
+    { name: "SALARY_PER_MONTH", type: "NUMBER(10)" },
   ] },
   { name: "M_WORKSHOP", columns: [
     { name: "ID", type: "NUMBER(5)", key: "PK" },
