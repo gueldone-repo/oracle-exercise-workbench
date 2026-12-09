@@ -1,8 +1,7 @@
 export type Column = { name: string; type: string; key?: "PK" | "FK" };
 export type Table = { name: string; columns: Column[] };
 
-/** CAR_MECHANIC schema, shown in the Connections tree. */
-export const SCHEMA: Table[] = [
+const CAR_MECHANIC: Table[] = [
   { name: "M_CAR", columns: [
     { name: "ID", type: "NUMBER(5)", key: "PK" },
     { name: "COLOR", type: "VARCHAR2(20)" },
@@ -65,3 +64,67 @@ export const SCHEMA: Table[] = [
     { name: "MANAGER_ID", type: "NUMBER(5)", key: "FK" },
   ] },
 ];
+
+const LIBRARY: Table[] = [
+  { name: "AUTHOR", columns: [
+    { name: "AUTHOR_ID", type: "NUMBER(5)", key: "PK" },
+    { name: "NAME", type: "VARCHAR2(50)" },
+    { name: "NATIONALITY", type: "VARCHAR2(30)" },
+    { name: "BIRTH_DATE", type: "DATE" },
+  ] },
+  { name: "BOOK", columns: [
+    { name: "BOOK_ID", type: "NUMBER(10)", key: "PK" },
+    { name: "TITLE", type: "VARCHAR2(100)" },
+    { name: "ISBN", type: "VARCHAR2(20)" },
+    { name: "TOPIC", type: "VARCHAR2(30)" },
+    { name: "NUMBER_OF_PAGES", type: "NUMBER(5)" },
+    { name: "PRICE", type: "NUMBER(10,2)" },
+    { name: "PUBLISHER", type: "VARCHAR2(50)" },
+    { name: "RELEASE_DATE", type: "DATE" },
+  ] },
+  { name: "BOOK_ITEM", columns: [
+    { name: "BOOK_ITEM_ID", type: "NUMBER(10)", key: "PK" },
+    { name: "BOOK_ID", type: "NUMBER(10)", key: "FK" },
+    { name: "THEORETICAL_VALUE", type: "NUMBER(10,2)" },
+  ] },
+  { name: "BORROWING", columns: [
+    { name: "BORROWING_ID", type: "NUMBER(10)", key: "PK" },
+    { name: "CUSTOMER_ID", type: "NUMBER(5)", key: "FK" },
+    { name: "BOOK_ITEM_ID", type: "NUMBER(10)", key: "FK" },
+    { name: "BORROWING_DATE", type: "DATE" },
+    { name: "BRINGING_BACK_DATE", type: "DATE" },
+  ] },
+  { name: "CUSTOMER", columns: [
+    { name: "CUSTOMER_ID", type: "NUMBER(5)", key: "PK" },
+    { name: "NAME", type: "VARCHAR2(50)" },
+    { name: "BIRTH_DATE", type: "DATE" },
+    { name: "ADDRESS", type: "VARCHAR2(100)" },
+    { name: "CATEGORY", type: "VARCHAR2(20)" },
+    { name: "GENDER", type: "VARCHAR2(10)" },
+  ] },
+  { name: "WRITING", columns: [
+    { name: "BOOK_ID", type: "NUMBER(10)", key: "PK" },
+    { name: "AUTHOR_ID", type: "NUMBER(5)", key: "PK" },
+  ] },
+];
+
+export type SchemaId = "CAR_MECHANIC" | "LIBRARY";
+export type Schema = { id: SchemaId; label: string; tables: Table[] };
+
+/** Connections shown in the tree; the generator knows the same two schemas. */
+export const SCHEMAS: Schema[] = [
+  { id: "CAR_MECHANIC", label: "CAR_MECHANIC_DB", tables: CAR_MECHANIC },
+  { id: "LIBRARY", label: "LIBRARY_DB", tables: LIBRARY },
+];
+
+/** Which connection a script reads: the schema whose table names appear most often, or null when none do. */
+export function detectSchema(sql: string): SchemaId | null {
+  let best: SchemaId | null = null;
+  let top = 0;
+  for (const s of SCHEMAS) {
+    const re = new RegExp(`\\b(${s.tables.map((t) => t.name).join("|")})\\b`, "gi");
+    const n = (sql.match(re) ?? []).length;
+    if (n > top) { top = n; best = s.id; }
+  }
+  return best;
+}

@@ -18,7 +18,7 @@ export function highlightSql(line: string): ReactNode[] {
     const t = m[0];
     const up = t.toUpperCase();
     let cls = "";
-    if (m[1]) cls = "text-sqd-comment italic";
+    if (m[1]) cls = "text-sqd-comment";
     else if (m[2]) cls = "text-sqd-string";
     else if (m[3]) cls = "text-sqd-number";
     else if (KW.has(up)) cls = "text-sqd-keyword font-bold";
