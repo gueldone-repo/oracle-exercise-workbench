@@ -344,12 +344,12 @@ function Index() {
 
         <main className="flex min-w-0 flex-1 flex-col">
           {/* Worksheet tabs */}
-          <div className="flex h-7 shrink-0 items-stretch border-b border-sqd-line bg-sqd-bar" role="tablist" aria-label="Worksheets">
+          <div className="flex h-7 shrink-0 items-stretch overflow-x-auto border-b border-sqd-line bg-sqd-bar" role="tablist" aria-label="Worksheets">
             <button type="button" role="tab" aria-selected={worksheetTab === "worksheet"} onClick={() => setWorksheetTab("worksheet")} className={`flex min-w-0 items-center gap-1.5 border-r border-sqd-line px-3 ${worksheetTab === "worksheet" ? "bg-sqd-bg font-medium" : "text-sqd-muted hover:bg-sqd-bg/60"}`}>
               <ScrollText className="h-3.5 w-3.5 shrink-0 text-sqd-accent" /> <span className="truncate">car mechanic</span>
             </button>
             <button type="button" role="tab" aria-selected={worksheetTab === "solutions"} onClick={() => setWorksheetTab("solutions")} className={`flex shrink-0 items-center gap-1.5 border-r border-sqd-line px-3 ${worksheetTab === "solutions" ? "bg-sqd-bg font-medium" : "text-sqd-muted hover:bg-sqd-bg/60"}`}>
-              <Check className="h-3.5 w-3.5 text-sqd-run" /> Solved Exercises
+              <Check className="h-3.5 w-3.5 text-sqd-run" /> Solved<span className="hidden sm:inline">Exercises</span>
             </button>
             {worksheetTab === "solutions" && (
               <div className="ml-auto flex shrink-0 items-center gap-1 pr-1.5">
@@ -359,7 +359,7 @@ function Index() {
                   </button>
                 ))}
                 <button type="button" onClick={() => void copySolutions()} className="flex h-6 items-center gap-1.5 rounded-sm border border-sqd-line bg-sqd-bg px-2.5 hover:bg-sqd-select">
-                  <Copy className="h-3.5 w-3.5 text-sqd-muted" /> Copy solutions
+                  <Copy className="h-3.5 w-3.5 text-sqd-muted" /> Copy<span className="hidden sm:inline">solutions</span>
                 </button>
               </div>
             )}
@@ -407,7 +407,7 @@ function Index() {
 
           {/* Bottom pane */}
           <section className="flex h-52 shrink-0 flex-col border-t border-sqd-line">
-            <div className="flex h-7 shrink-0 items-stretch border-b border-sqd-line bg-sqd-bar" role="tablist">
+            <div className="flex h-7 shrink-0 items-stretch overflow-x-auto border-b border-sqd-line bg-sqd-bar" role="tablist">
               <button type="button" role="tab" aria-selected={pane === "result"} onClick={() => setPane("result")} className={paneTab(pane === "result")}><Table2 className="h-3.5 w-3.5 text-sqd-link" /> Query Result</button>
               <button type="button" role="tab" aria-selected={pane === "output"} onClick={() => setPane("output")} className={paneTab(pane === "output")}><ScrollText className="h-3.5 w-3.5 text-sqd-link" /> Script Output</button>
               <div className="ml-auto flex items-center pr-1.5">
