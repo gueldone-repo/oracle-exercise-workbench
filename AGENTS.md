@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- SQL generation streams plain text from src/routes/api/solve.ts via @lovable.dev/ai-gateway (streamResponse); errors are sent in-stream after a \x00ERROR: marker and \x01 bytes are keep-alive pings the UI strips. Why: the model can think for a long time before writing.
+- The model instructions are the user's own prompt, kept verbatim in src/lib/sql-prompt.server.ts (server-only). Change SQL behaviour there, not in the route.
+- AI output becomes one .sql file through cleanSql (src/lib/sql-output.ts), which strips markdown fences. Why: the file is executed directly in Oracle SQL Developer.
+- The Oracle SQL Developer look uses sqd-* color tokens in src/styles.css and system fonts; components never hard-code colors. The Connections tree reads src/lib/schema.ts.

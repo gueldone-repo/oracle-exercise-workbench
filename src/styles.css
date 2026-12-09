@@ -154,3 +154,44 @@
     color: var(--color-foreground);
   }
 }
+
+/* Oracle SQL Developer look (light). Components use these tokens, never raw colors. */
+:root {
+  --sqd-bg: oklch(1 0 0);
+  --sqd-chrome: oklch(0.955 0.003 250);
+  --sqd-bar: oklch(0.925 0.004 250);
+  --sqd-line: oklch(0.83 0.006 250);
+  --sqd-text: oklch(0.22 0.01 260);
+  --sqd-muted: oklch(0.5 0.012 260);
+  --sqd-select: oklch(0.9 0.05 245);
+  --sqd-accent: oklch(0.56 0.19 30);
+  --sqd-link: oklch(0.5 0.16 255);
+  --sqd-keyword: oklch(0.4 0.2 268);
+  --sqd-string: oklch(0.5 0.15 150);
+  --sqd-comment: oklch(0.58 0.03 150);
+  --sqd-number: oklch(0.55 0.17 50);
+  --sqd-func: oklch(0.45 0.18 320);
+  --sqd-run: oklch(0.6 0.18 145);
+  --sqd-key: oklch(0.72 0.15 85);
+}
+
+@theme inline {
+  --color-sqd-bg: var(--sqd-bg);
+  --color-sqd-chrome: var(--sqd-chrome);
+  --color-sqd-bar: var(--sqd-bar);
+  --color-sqd-line: var(--sqd-line);
+  --color-sqd-text: var(--sqd-text);
+  --color-sqd-muted: var(--sqd-muted);
+  --color-sqd-select: var(--sqd-select);
+  --color-sqd-accent: var(--sqd-accent);
+  --color-sqd-link: var(--sqd-link);
+  --color-sqd-keyword: var(--sqd-keyword);
+  --color-sqd-string: var(--sqd-string);
+  --color-sqd-comment: var(--sqd-comment);
+  --color-sqd-number: var(--sqd-number);
+  --color-sqd-func: var(--sqd-func);
+  --color-sqd-run: var(--sqd-run);
+  --color-sqd-key: var(--sqd-key);
+  --font-sans: "Segoe UI", Tahoma, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: Consolas, "DejaVu Sans Mono", Menlo, "Courier New", monospace;
+}
