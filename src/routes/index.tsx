@@ -7,7 +7,6 @@ import {
 import { CodeEditor } from "@/components/sqldev/code-editor";
 import { previewQuery, type PreviewResult } from "@/lib/preview.functions";
 import { SCHEMAS } from "@/lib/schema";
-import { SOLVED_EXERCISES_SQL } from "@/lib/solved-exercises";
 import { cleanSql, countStatements, sqlFileName, statementAt } from "@/lib/sql-output";
 
 export const Route = createFileRoute("/")({
@@ -84,7 +83,6 @@ function Index() {
   const [exercise, setExercise] = useState("");
   const [attachment, setAttachment] = useState<string | null>(null);
   const [sql, setSql] = useState("");
-  const [worksheetTab, setWorksheetTab] = useState<"worksheet" | "solutions">("solutions");
   const [status, setStatus] = useState<Status>("idle");
   const [log, setLog] = useState<string[]>(["Connected. Paste the exercise in the Exercise Prompt box and press Generate Complete .SQL File (F5)."]);
   const [open, setOpen] = useState<Record<string, boolean>>({ CAR_MECHANIC: true });
@@ -105,7 +103,6 @@ function Index() {
   const connLabel = "CAR_MECHANIC_DB";
 
   async function generate(content: string, name: string, att: string | null) {
-    setWorksheetTab("worksheet");
     setSql("");
     setGrid(null);
     setPane("output");
@@ -242,15 +239,6 @@ function Index() {
     setFileName(null); setExercise(""); setAttachment(null); setSql(""); setGrid(null); setStatus("idle");
   }
 
-  async function copySolutions() {
-    try {
-      await navigator.clipboard.writeText(SOLVED_EXERCISES_SQL);
-      addLog("Solved exercises copied to clipboard.");
-    } catch {
-      addLog("ORA-error: Could not copy the solved exercises to the clipboard.");
-    }
-  }
-
   const paneTab = (active: boolean) => `flex h-full items-center gap-1.5 border-r border-sqd-line px-3 ${active ? "bg-sqd-bg font-medium" : "text-sqd-muted hover:bg-sqd-bg/60"}`;
   const textButton = "flex h-7 shrink-0 items-center gap-1.5 rounded-sm border border-sqd-line bg-sqd-bg px-2.5 hover:bg-sqd-select disabled:opacity-40 disabled:hover:bg-sqd-bg";
 
@@ -343,23 +331,12 @@ function Index() {
         <main className="flex min-w-0 flex-1 flex-col">
           {/* Worksheet tabs */}
           <div className="flex h-7 shrink-0 items-stretch border-b border-sqd-line bg-sqd-bar" role="tablist" aria-label="Worksheets">
-            <button type="button" role="tab" aria-selected={worksheetTab === "worksheet"} onClick={() => setWorksheetTab("worksheet")} className={`flex min-w-0 items-center gap-1.5 border-r border-sqd-line px-3 ${worksheetTab === "worksheet" ? "bg-sqd-bg font-medium" : "text-sqd-muted hover:bg-sqd-bg/60"}`}>
+            <button type="button" role="tab" aria-selected="true" className="flex min-w-0 items-center gap-1.5 border-r border-sqd-line bg-sqd-bg px-3 font-medium">
               <ScrollText className="h-3.5 w-3.5 shrink-0 text-sqd-accent" /> <span className="truncate">car mechanic</span>
             </button>
-            <button type="button" role="tab" aria-selected={worksheetTab === "solutions"} onClick={() => setWorksheetTab("solutions")} className={`flex shrink-0 items-center gap-1.5 border-r border-sqd-line px-3 ${worksheetTab === "solutions" ? "bg-sqd-bg font-medium" : "text-sqd-muted hover:bg-sqd-bg/60"}`}>
-              <Check className="h-3.5 w-3.5 text-sqd-run" /> Solved Exercises
-            </button>
-            {worksheetTab === "solutions" && (
-              <div className="ml-auto flex shrink-0 items-center pr-1.5">
-                <button type="button" onClick={() => void copySolutions()} className="flex h-6 items-center gap-1.5 rounded-sm border border-sqd-line bg-sqd-bg px-2.5 hover:bg-sqd-select">
-                  <Copy className="h-3.5 w-3.5 text-sqd-muted" /> Copy solutions
-                </button>
-              </div>
-            )}
           </div>
 
           {/* Exercise prompt drawer */}
-          {worksheetTab === "worksheet" && (
           <section className="shrink-0 border-b border-sqd-line bg-sqd-chrome">
             <div className="flex h-8 items-center gap-2 px-2">
               <button type="button" aria-expanded={drawer} onClick={() => setDrawer((d) => !d)} className="flex items-center gap-1 font-medium">
@@ -387,15 +364,10 @@ function Index() {
               />
             )}
           </section>
-          )}
 
           {/* SQL worksheet */}
           <div className="min-h-0 flex-1">
-            {worksheetTab === "worksheet" ? (
-              <CodeEditor ref={editorRef} value={sql} onChange={setSql} readOnly={running} label="SQL Worksheet" placeholder={running ? "Generating script…" : "The generated .sql file appears here. You can edit it before downloading."} />
-            ) : (
-              <CodeEditor value={SOLVED_EXERCISES_SQL} onChange={() => {}} readOnly label="Solved exercises, ready to copy and paste" />
-            )}
+            <CodeEditor ref={editorRef} value={sql} onChange={setSql} readOnly={running} label="SQL Worksheet" placeholder={running ? "Generating script…" : "The generated .sql file appears here. You can edit it before downloading."} />
           </div>
 
           {/* Bottom pane */}

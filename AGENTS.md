@@ -36,4 +36,3 @@ use the editor.
 - The Oracle SQL Developer look uses sqd-* color tokens in src/styles.css and system fonts; components never hard-code colors. The Connections tree reads SCHEMAS in src/lib/schema.ts; a schema added there must also be added to SCHEMA_CONTEXT.
 - The Query Result grid is invented by the model (src/lib/preview.functions.ts) because no real database is connected; the UI must always label it as simulated.
 - F5 generates the script from the exercise; F9 previews the statement at the caret (statementAt).
-- The six photographed exercises have hand-written Oracle answers in src/lib/solved-exercises.ts; the Solved Exercises worksheet tab shows that constant without calling AI. Why: those answers must stay fixed and ready to copy.
