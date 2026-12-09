@@ -6,16 +6,16 @@ import {
 } from "lucide-react";
 import { CodeEditor } from "@/components/sqldev/code-editor";
 import { previewQuery, type PreviewResult } from "@/lib/preview.functions";
-import { SCHEMAS, detectSchema, type SchemaId } from "@/lib/schema";
+import { SCHEMAS } from "@/lib/schema";
 import { cleanSql, countStatements, sqlFileName, statementAt } from "@/lib/sql-output";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Oracle SQL Developer" },
-      { name: "description", content: "SQL worksheet for the CAR_MECHANIC and LIBRARY databases: paste an exercise and get the Oracle SQL script ready to save as .sql." },
+      { name: "description", content: "SQL worksheet for the CAR_MECHANIC database: paste an exercise and get the Oracle SQL script ready to save as .sql." },
       { property: "og:title", content: "Oracle SQL Developer" },
-      { property: "og:description", content: "Paste an exercise and get the Oracle SQL script for the CAR_MECHANIC and LIBRARY databases." },
+      { property: "og:description", content: "Paste an exercise and get the Oracle SQL script for the CAR_MECHANIC database." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -85,8 +85,7 @@ function Index() {
   const [sql, setSql] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [log, setLog] = useState<string[]>(["Connected. Paste the exercise in the Exercise Prompt box and press Generate Complete .SQL File (F5)."]);
-  const [open, setOpen] = useState<Record<string, boolean>>({ CAR_MECHANIC: true, LIBRARY: true });
-  const [conn, setConn] = useState<SchemaId>("CAR_MECHANIC");
+  const [open, setOpen] = useState<Record<string, boolean>>({ CAR_MECHANIC: true });
   const [drawer, setDrawer] = useState(true);
   const [pane, setPane] = useState<"result" | "output">("output");
   const [grid, setGrid] = useState<Grid | null>(null);
@@ -101,7 +100,7 @@ function Index() {
   const outName = sqlFileName(fileName);
   const canGenerate = !running && (!!attachment || !!exercise.trim());
   const hasSql = !!sql.trim() && !running;
-  const connLabel = SCHEMAS.find((s) => s.id === conn)?.label ?? conn;
+  const connLabel = "CAR_MECHANIC_DB";
 
   async function generate(content: string, name: string, att: string | null) {
     setSql("");
@@ -137,10 +136,8 @@ function Index() {
         addLog(`ORA-error: ${parts[1] ?? "No SQL was generated."}`);
       } else {
         setStatus("done");
-        const schema = detectSchema(out);
-        if (schema) setConn(schema);
         const n = countStatements(out);
-        addLog(`Script ${sqlFileName(name)} generated${schema ? ` for ${schema}` : ""}: ${n} statement${n === 1 ? "" : "s"}. Task completed in ${((performance.now() - started) / 1000).toFixed(3)} seconds`);
+        addLog(`Script ${sqlFileName(name)} generated: ${n} statement${n === 1 ? "" : "s"}. Task completed in ${((performance.now() - started) / 1000).toFixed(3)} seconds`);
       }
     } catch (e) {
       if (ctrl.signal.aborted) {
@@ -281,8 +278,8 @@ function Index() {
         <ToolButton label="Clear" onClick={clearAll} disabled={running}><Eraser className="h-4 w-4 text-sqd-muted" /></ToolButton>
         <label className="ml-auto flex h-7 shrink-0 items-center gap-1.5 rounded-sm border border-sqd-line bg-sqd-bg pl-2 text-[12px]">
           <Database className="h-3.5 w-3.5 text-sqd-accent" />
-          <select aria-label="Connection" value={conn} onChange={(e) => setConn(e.target.value === "LIBRARY" ? "LIBRARY" : "CAR_MECHANIC")} className="h-full bg-transparent pr-1 outline-hidden">
-            {SCHEMAS.map((s) => <option key={s.id} value={s.id}>{s.label} (Oracle 19c)</option>)}
+          <select aria-label="Connection" defaultValue="CAR_MECHANIC" className="h-full bg-transparent pr-1 outline-hidden">
+            <option value="CAR_MECHANIC">CAR_MECHANIC_DB (Oracle 19c)</option>
           </select>
         </label>
       </div>
@@ -295,7 +292,7 @@ function Index() {
             <div className="flex items-center gap-1 px-1.5 py-0.5"><ChevronDown className="h-3.5 w-3.5 text-sqd-muted" /><Plug className="h-3.5 w-3.5 text-sqd-run" /> Oracle Connections</div>
             {SCHEMAS.map((s) => (
               <div key={s.id}>
-                <button type="button" aria-expanded={!!open[s.id]} onClick={() => setOpen((o) => ({ ...o, [s.id]: !o[s.id] }))} className={`flex w-full items-center gap-1 py-0.5 pl-5 text-left hover:bg-sqd-select ${conn === s.id ? "font-medium" : ""}`}>
+                <button type="button" aria-expanded={!!open[s.id]} onClick={() => setOpen((o) => ({ ...o, [s.id]: !o[s.id] }))} className={`flex w-full items-center gap-1 py-0.5 pl-5 text-left hover:bg-sqd-select`}>
                   {open[s.id] ? <ChevronDown className="h-3.5 w-3.5 text-sqd-muted" /> : <ChevronRight className="h-3.5 w-3.5 text-sqd-muted" />}
                   <Database className="h-3.5 w-3.5 text-sqd-accent" /> {s.label}
                 </button>

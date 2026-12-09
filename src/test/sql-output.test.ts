@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { cleanSql, countStatements, sqlFileName, statementAt } from "@/lib/sql-output";
-import { detectSchema } from "@/lib/schema";
+import { SCHEMAS } from "@/lib/schema";
 
 describe("sql output", () => {
   it("removes markdown fences so the file is executable SQL", () => {
@@ -17,14 +17,15 @@ describe("sql output", () => {
     expect(sqlFileName(null)).toBe("solution.sql");
   });
   it("runs the statement the caret is in, without its task header", () => {
-    const sql = "-- 1.\nSELECT 1 FROM dual;\n\n-- 2.\nSELECT 'x;y' FROM book;\n";
+    const sql = "-- 1.\nSELECT 1 FROM dual;\n\n-- 2.\nSELECT 'x;y' FROM m_car;\n";
     expect(statementAt(sql, 8)).toBe("SELECT 1 FROM dual");
-    expect(statementAt(sql, sql.indexOf("book"))).toBe("SELECT 'x;y' FROM book");
-    expect(statementAt(sql, sql.length)).toBe("SELECT 'x;y' FROM book");
+    expect(statementAt(sql, sql.indexOf("m_car"))).toBe("SELECT 'x;y' FROM m_car");
+    expect(statementAt(sql, sql.length)).toBe("SELECT 'x;y' FROM m_car");
   });
-  it("detects which schema a script reads", () => {
-    expect(detectSchema("SELECT title FROM book b JOIN writing w ON w.book_id = b.book_id;")).toBe("LIBRARY");
-    expect(detectSchema("SELECT c.license_plate FROM m_car c;")).toBe("CAR_MECHANIC");
-    expect(detectSchema("SELECT SYSDATE FROM DUAL;")).toBeNull();
+  it("offers only the 10 CAR_MECHANIC tables", () => {
+    expect(SCHEMAS).toHaveLength(1);
+    expect(SCHEMAS[0]!.tables.map((t) => t.name).sort()).toEqual(
+      ["M_CAR", "M_CAR_BRAND", "M_CAR_OWNER", "M_CAR_REVALUATION", "M_CAR_TYPE", "M_MECHANIC", "M_OWNER", "M_REPAIR", "M_WORKS", "M_WORKSHOP"],
+    );
   });
 });
